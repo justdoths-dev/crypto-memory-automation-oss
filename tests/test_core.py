@@ -76,3 +76,9 @@ class TaskPromptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LegacyCliRegressionTests(unittest.TestCase):
+    def test_existing_core_main_remains_importable(self) -> None:
+        from crypto_memory_automation.core import main
+        self.assertTrue(callable(main))

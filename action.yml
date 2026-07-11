@@ -1,0 +1,98 @@
+name: Maintainer Contract Guard
+description: Enforce declared file scope and bounded validations for repository changes.
+author: crypto-memory-automation contributors
+
+inputs:
+  contract:
+    description: Repository-relative path to the maintainer contract.
+    required: false
+    default: .cma/maintainer.toml
+  base-ref:
+    description: Git base ref or commit SHA.
+    required: true
+  head-ref:
+    description: Git head ref or commit SHA.
+    required: false
+    default: HEAD
+  execute-validations:
+    description: Run the contract's explicit validation argv.
+    required: false
+    default: "true"
+  format:
+    description: "Report format: json, markdown, or github."
+    required: false
+    default: github
+  working-directory:
+    description: Checked-out repository root.
+    required: false
+    default: .
+
+outputs:
+  outcome:
+    description: pass or fail
+    value: ${{ steps.guard.outputs.outcome }}
+  exit-code:
+    description: Maintainer Contract Guard exit code
+    value: ${{ steps.guard.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Run Maintainer Contract Guard
+      id: guard
+      shell: bash
+      env:
+        CMA_ACTION_PATH: ${{ github.action_path }}
+        CMA_CONTRACT: ${{ inputs.contract }}
+        CMA_BASE_REF: ${{ inputs.base-ref }}
+        CMA_HEAD_REF: ${{ inputs.head-ref }}
+        CMA_EXECUTE_VALIDATIONS: ${{ inputs.execute-validations }}
+        CMA_FORMAT: ${{ inputs.format }}
+        CMA_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+      run: |
+        set -uo pipefail
+
+        case "${CMA_EXECUTE_VALIDATIONS}" in
+          true|false) ;;
+          *)
+            echo "execute-validations must be true or false" >&2
+            echo "outcome=fail" >> "${GITHUB_OUTPUT}"
+            echo "exit-code=2" >> "${GITHUB_OUTPUT}"
+            exit 2
+            ;;
+        esac
+
+        case "${CMA_FORMAT}" in
+          json|markdown|github) ;;
+          *)
+            echo "format must be json, markdown, or github" >&2
+            echo "outcome=fail" >> "${GITHUB_OUTPUT}"
+            echo "exit-code=2" >> "${GITHUB_OUTPUT}"
+            exit 2
+            ;;
+        esac
+
+        args=(
+          maintainer-check
+          --repo "${CMA_WORKING_DIRECTORY}"
+          --contract "${CMA_CONTRACT}"
+          --base-ref "${CMA_BASE_REF}"
+          --head-ref "${CMA_HEAD_REF}"
+          --format "${CMA_FORMAT}"
+        )
+        if [[ "${CMA_EXECUTE_VALIDATIONS}" == "true" ]]; then
+          args+=(--execute-validations)
+        fi
+
+        set +e
+        PYTHONPATH="${CMA_ACTION_PATH}/src" python -m crypto_memory_automation.core "${args[@]}"
+        code=$?
+        set -e
+
+        if [[ ${code} -eq 0 ]]; then
+          echo "outcome=pass" >> "${GITHUB_OUTPUT}"
+        else
+          echo "outcome=fail" >> "${GITHUB_OUTPUT}"
+        fi
+        echo "exit-code=${code}" >> "${GITHUB_OUTPUT}"
+        exit "${code}"
