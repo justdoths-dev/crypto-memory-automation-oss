@@ -1,4 +1,4 @@
-"""Public-safe Codex maintainer automation toolkit."""
+"""Human-reviewed automation for AI-assisted repository maintenance."""
 
 __all__ = ["__version__"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

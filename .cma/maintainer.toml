@@ -1,0 +1,32 @@
+version = 1
+
+[scope]
+allowed_paths = [
+  ".cma/**",
+  ".github/workflows/**",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
+  "README.md",
+  "SECURITY.md",
+  "action.yml",
+  "bin/**",
+  "pyproject.toml",
+  "src/crypto_memory_automation/**",
+  "tests/**",
+]
+max_changed_files = 40
+fail_on_untracked_files = true
+
+[execution]
+default_mode = "plan"
+minimal_environment = true
+
+[[validation]]
+name = "compile"
+argv = ["python", "-m", "compileall", "src", "tests"]
+timeout_seconds = 120
+
+[[validation]]
+name = "unit-tests"
+argv = ["python", "-m", "unittest", "discover", "-s", "tests", "-v"]
+timeout_seconds = 300
