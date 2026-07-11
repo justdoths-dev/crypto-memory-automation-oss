@@ -33,6 +33,13 @@ jobs:
             echo "head=HEAD" >> "${GITHUB_OUTPUT}"
           fi
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install local package for repository self-tests
+        run: python -m pip install --disable-pip-version-check .
+
       - name: Run local Action against this change
         id: guard
         uses: ./
