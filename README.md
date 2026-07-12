@@ -100,6 +100,20 @@ The Action runs directly from its downloaded source without installing dependenc
 writes a sanitized GitHub Step Summary, and exposes `outcome` and `exit-code` outputs. It
 does not request PR write or comment permission.
 
+## Verified public downstream CI consumption
+
+[`justdoths-dev/github_ai_catchbot`](https://github.com/justdoths-dev/github_ai_catchbot)
+is a separate public downstream repository under the same maintainer. Its
+[PR #2](https://github.com/justdoths-dev/github_ai_catchbot/pull/2) pins
+[`justdoths-dev/crypto-memory-automation-oss`](https://github.com/justdoths-dev/crypto-memory-automation-oss)
+at Action pin `0230354268a921a46437b94fa80a3c781ff6f682`; the
+[Maintainer Contract workflow run 29162265530](https://github.com/justdoths-dev/github_ai_catchbot/actions/runs/29162265530)
+passed, and merge commit
+[`969657abd2287be60b67480c156ef8467c80f60c`](https://github.com/justdoths-dev/github_ai_catchbot/commit/969657abd2287be60b67480c156ef8467c80f60c)
+is on its default branch. This is real public downstream CI consumption only;
+use by an unaffiliated maintainer remains unverified. It does not indicate that
+`v0.2.0` has been tagged, released, or published.
+
 ## Existing maintainer utilities
 
 The v0.1 commands remain compatible.
