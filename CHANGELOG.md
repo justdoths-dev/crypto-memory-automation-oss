@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-## [0.2.0] - Release candidate (unreleased)
+## [0.2.0] - 2026-07-12
 
 ### Added
 

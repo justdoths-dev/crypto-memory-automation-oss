@@ -18,6 +18,14 @@ DOWNSTREAM_REPOSITORY = "justdoths-dev/github_ai_catchbot"
 SAME_MAINTAINER_DISCLOSURE = (
     "a separate public downstream repository under the same maintainer"
 )
+FINAL_CHANGELOG_HEADING = "## [0.2.0] - 2026-07-12"
+RELEASE_CANDIDATE_MARKERS = (
+    "release candidate",
+    "release-candidate notes",
+    "future github release body",
+    "package metadata release candidate",
+    "tag and github release creation remain separate approved steps",
+)
 
 
 class ReleaseMetadataTests(unittest.TestCase):
@@ -65,22 +73,38 @@ class ReleaseMetadataTests(unittest.TestCase):
             "external maintainer adoption",
             "community adoption",
             "external adoption",
+            "unaffiliated adoption",
         ):
             with self.subTest(phrase=phrase):
                 self.assertNotIn(phrase, self.all_documentation.casefold())
 
-    def test_changelog_marks_0_2_0_as_unreleased_candidate(self) -> None:
-        self.assertRegex(
-            self.documents["CHANGELOG"],
-            re.compile(r"^## \[0\.2\.0\].*(?:release candidate|unreleased)", re.MULTILINE | re.IGNORECASE),
+    def test_changelog_marks_0_2_0_as_a_final_dated_release(self) -> None:
+        changelog = self.documents["CHANGELOG"]
+        self.assertIn(FINAL_CHANGELOG_HEADING, changelog)
+        self.assertNotIn("Release candidate (unreleased)", changelog)
+
+    def test_release_notes_are_final_release_metadata(self) -> None:
+        release_notes = self.documents["release notes"]
+        self.assertEqual(
+            re.findall(r"^# (.+)$", release_notes, re.MULTILINE),
+            ["v0.2.0"],
+        )
+        self.assertIn("final reviewed-release", release_notes.casefold())
+        for marker in RELEASE_CANDIDATE_MARKERS:
+            with self.subTest(marker=marker):
+                self.assertNotIn(marker, release_notes.casefold())
+        self.assertNotRegex(
+            release_notes,
+            re.compile(
+                r"https://github\.com/[^/\s]+/[^/\s]+/releases/(?:tag|download)/v0\.2\.0\b",
+                re.IGNORECASE,
+            ),
         )
 
-    def test_documentation_has_no_affirmative_release_state_claim(self) -> None:
+    def test_documentation_does_not_claim_package_publication(self) -> None:
         for pattern in (
-            r"\bv0\.2\.0\s+(?:has been |was )?(?:tagged|released|published)\b",
-            r"\bv0\.2\.0\s+(?:git\s+)?tag\s+(?:exists|is available|was created|has been created)\b",
-            r"\bgithub release\s+(?:exists|is available|was created|has been created)\b",
-            r"\bpackage\s+(?:was |has been )?published\b",
+            r"\b(?:package|pypi)\s+(?:was |has been |is )?(?:published|released|available)\b",
+            r"\b(?:published|released)\s+(?:to|on)\s+(?:pypi|a package index)\b",
         ):
             with self.subTest(pattern=pattern):
                 self.assertNotRegex(
