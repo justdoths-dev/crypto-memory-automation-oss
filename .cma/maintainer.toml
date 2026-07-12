@@ -10,6 +10,7 @@ allowed_paths = [
   "SECURITY.md",
   "action.yml",
   "bin/**",
+  "docs/v0.2.0-release-notes.md",
   "pyproject.toml",
   "src/crypto_memory_automation/**",
   "tests/**",
